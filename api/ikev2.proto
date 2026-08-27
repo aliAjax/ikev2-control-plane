@@ -1,0 +1,13 @@
+syntax = "proto3";
+package ikev2.control.v1;
+option go_package = "github.com/enterprise-labs/ikev2-control-plane/api/gen/controlv1";
+service ControlPlane { rpc ListSAs(ListRequest) returns (SAs); rpc ListChildSAs(ListRequest) returns (ChildSAs); rpc PublishPeer(Peer) returns (Peer); rpc PublishPolicy(Policy) returns (Policy); rpc CheckReplay(ReplayRequest) returns (ReplayResult); }
+message ListRequest {}
+message SA { uint64 initiator_spi=1; uint64 responder_spi=2; string state=3; string peer_id=4; bool nat_detected=5; }
+message SAs { repeated SA items=1; }
+message ChildSA { uint32 spi_in=1; uint32 spi_out=2; string state=3; uint64 generation=4; }
+message ChildSAs { repeated ChildSA items=1; }
+message Peer { string id=1; string auth_method=2; bool enabled=3; int32 max_sas=4; }
+message Policy { string name=1; string local_json=2; string remote_json=3; bool enabled=4; }
+message ReplayRequest { uint32 spi=1; uint64 sequence=2; }
+message ReplayResult { bool accepted=1; string reason=2; }
