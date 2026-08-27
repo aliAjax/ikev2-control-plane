@@ -1,0 +1,14 @@
+listen_addr: ":18335"
+nat_addr: ":4500"
+admin_addr: ":19035"
+admin_token: "ike-dev-token"
+psk: "change-me-strong-psk"
+peer_id: "peer-simulator"
+local_id: "gateway"
+max_half_open: 128
+replay_window: 64
+rekey_after: "30m"
+address_pool: "10.77.0.0/24"
+request_timeout: "10s"
+shutdown_timeout: "8s"
+
