@@ -1,0 +1,7 @@
+services:
+  ikev2:
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    ports: ["18335:18335/udp", "4500:4500/udp", "19035:19035"]
+    volumes: ["config-data:/var/lib/ikev2"]
+volumes:
+  config-data: {}
