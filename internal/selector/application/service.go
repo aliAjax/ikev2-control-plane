@@ -16,7 +16,7 @@ type Service struct {
 
 func NewService() *Service {
 	p := selector.Policy{Version: 1, Name: "default", Local: []codec.TrafficSelector{selector.IPv4Any()}, Remote: []codec.TrafficSelector{selector.IPv4Any()}, Enabled: true}
-	return &Service{versions: map[int64]selector.Policy{1: p}, current: 1}
+	return &Service{versions: map[int64]selector.Policy{1: p.Clone()}, current: 1}
 }
 func (s *Service) Publish(ctx context.Context, p selector.Policy) (selector.Policy, error) {
 	if err := ctx.Err(); err != nil {
@@ -29,13 +29,18 @@ func (s *Service) Publish(ctx context.Context, p selector.Policy) (selector.Poli
 	defer s.mu.Unlock()
 	s.current++
 	p.Version = s.current
-	s.versions[p.Version] = p
-	return p, nil
+	stored := p.Clone()
+	s.versions[p.Version] = stored
+	return stored.Clone(), nil
 }
 func (s *Service) Current() selector.Policy {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.versions[s.current]
+	p, ok := s.versions[s.current]
+	if !ok {
+		return selector.Policy{}
+	}
+	return p.Clone()
 }
 func (s *Service) Narrow(offered []codec.TrafficSelector) ([]codec.TrafficSelector, error) {
 	policy := s.Current()

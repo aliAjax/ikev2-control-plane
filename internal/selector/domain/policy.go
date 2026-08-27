@@ -27,6 +27,23 @@ func (p Policy) Validate() error {
 	}
 	return nil
 }
+
+// Clone returns a deep copy of the policy so callers cannot mutate the stored
+// selectors through shared slice backing arrays. TrafficSelector values are
+// copied element-wise into freshly allocated slices, which severs aliasing
+// between versions and between the store and any reader.
+func (p Policy) Clone() Policy {
+	return Policy{Version: p.Version, Name: p.Name, Local: cloneTS(p.Local), Remote: cloneTS(p.Remote), Enabled: p.Enabled}
+}
+
+func cloneTS(in []codec.TrafficSelector) []codec.TrafficSelector {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]codec.TrafficSelector, len(in))
+	copy(out, in)
+	return out
+}
 func IPv4Any() codec.TrafficSelector {
 	return codec.TrafficSelector{Type: 7, StartPort: 0, EndPort: 65535, Start: netip.MustParseAddr("0.0.0.0"), End: netip.MustParseAddr("255.255.255.255")}
 }

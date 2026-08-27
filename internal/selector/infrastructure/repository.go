@@ -17,7 +17,7 @@ func (r *Repository) Save(ctx context.Context, p selector.Policy) error {
 		return err
 	}
 	r.mu.Lock()
-	r.items[p.Version] = p
+	r.items[p.Version] = p.Clone()
 	r.mu.Unlock()
 	return nil
 }

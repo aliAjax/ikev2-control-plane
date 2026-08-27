@@ -12,7 +12,6 @@ type Handler struct{ Service *selectorapp.Service }
 func (h Handler) Current(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	p := h.Service.Current()
-	p.Local[0].StartPort++
 	_ = json.NewEncoder(w).Encode(p)
 }
 func (h Handler) Publish(w http.ResponseWriter, r *http.Request) {
