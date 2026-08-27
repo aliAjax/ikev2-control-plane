@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info: {title: IKEv2 Control Plane, version: 1.0.0}
+servers: [{url: "http://localhost:19035"}]
+security: [{bearerAuth: []}]
+paths:
+  /healthz:
+    get: {security: [], responses: {"200": {description: alive}}}
+  /readyz:
+    get: {security: [], responses: {"200": {description: ready}, "503": {description: draining}}}
+  /metrics:
+    get: {security: [], responses: {"200": {description: Prometheus metrics}}}
+  /v1/sas:
+    get: {responses: {"200": {description: active IKE SAs}}}
+  /v1/child-sas:
+    get: {responses: {"200": {description: active Child SAs}}}
+  /v1/peers:
+    get: {responses: {"200": {description: peer versions}}}
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Peer'}}}}
+      responses: {"201": {description: peer published}}
+  /v1/policies/current:
+    get: {responses: {"200": {description: current selectors}}}
+  /v1/replay/check:
+    post: {responses: {"204": {description: accepted}, "409": {description: replay rejected}}}
+  /v1/esp/receive:
+    post: {responses: {"200": {description: plaintext payload}, "409": {description: replay or SPI rejection}}}
+  /v1/child-sas/{spi}/rekey:
+    post: {responses: {"201": {description: new Child SA}, "404": {description: missing}}}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}
+  schemas:
+    Peer:
+      type: object
+      required: [id, auth_method, max_sas]
+      properties:
+        id: {type: string}
+        auth_method: {type: string, enum: [psk, certificate]}
+        enabled: {type: boolean}
+        max_sas: {type: integer}
+
