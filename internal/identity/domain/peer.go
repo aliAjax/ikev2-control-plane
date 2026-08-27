@@ -28,4 +28,16 @@ func (p Peer) Validate() error {
 	return nil
 }
 
-func (p Peer) Clone() Peer { return p }
+// Clone returns a deep copy of p so callers cannot mutate a stored peer's
+// slice-backed fields (notably Metadata) through a returned handle. Returning p
+// directly would alias the caller's slice header to the service's underlying
+// array and let in-place edits leak across versions.
+func (p Peer) Clone() Peer {
+	out := p
+	if p.Metadata != nil {
+		meta := make([]string, len(p.Metadata))
+		copy(meta, p.Metadata)
+		out.Metadata = meta
+	}
+	return out
+}

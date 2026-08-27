@@ -16,7 +16,7 @@ type Service struct {
 
 func NewService() *Service {
 	p := selector.Policy{Version: 1, Name: "default", Local: []codec.TrafficSelector{selector.IPv4Any()}, Remote: []codec.TrafficSelector{selector.IPv4Any()}, Enabled: true}
-	return &Service{versions: map[int64]selector.Policy{1: p}, current: 1}
+	return &Service{versions: map[int64]selector.Policy{1: p.Clone()}, current: 1}
 }
 func (s *Service) Publish(ctx context.Context, p selector.Policy) (selector.Policy, error) {
 	if err := ctx.Err(); err != nil {
@@ -27,15 +27,21 @@ func (s *Service) Publish(ctx context.Context, p selector.Policy) (selector.Poli
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	// Clone the inbound policy so the service never stores the caller's slice
+	// headers: successive publishes would otherwise share one underlying array
+	// and a later request could mutate a historical version's selectors.
 	s.current++
-	p.Version = s.current
-	s.versions[p.Version] = p
-	return p, nil
+	stored := p.Clone()
+	stored.Version = s.current
+	s.versions[stored.Version] = stored
+	// Return an isolated copy so the caller mutating the response cannot
+	// reach back into the stored version.
+	return stored.Clone(), nil
 }
 func (s *Service) Current() selector.Policy {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.versions[s.current]
+	return s.versions[s.current].Clone()
 }
 func (s *Service) Narrow(offered []codec.TrafficSelector) ([]codec.TrafficSelector, error) {
 	policy := s.Current()

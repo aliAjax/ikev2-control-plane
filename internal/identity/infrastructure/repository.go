@@ -17,7 +17,10 @@ func (r *Repository) Save(ctx context.Context, p identity.Peer) error {
 		return err
 	}
 	r.mu.Lock()
-	r.items[p.ID] = append(r.items[p.ID], p)
+	// Store a deep copy so the caller retains no alias to a stored version's
+	// slice-backed fields; without this, appending successive versions would
+	// let a later request mutate a historical version's Metadata.
+	r.items[p.ID] = append(r.items[p.ID], p.Clone())
 	r.mu.Unlock()
 	return nil
 }
